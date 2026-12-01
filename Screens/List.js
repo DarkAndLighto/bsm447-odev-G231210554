@@ -5,16 +5,16 @@ import {
   ActivityIndicator,
   FlatList,
   Image,
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
   View,
-  Pressable,
 } from 'react-native';
 
 const API_URL = 'https://dummyjson.com/recipes?limit=25&skip=0';
 
-export default function List() {
+export default function List({ navigation }) {
   const [recipes, setRecipes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -62,16 +62,24 @@ export default function List() {
       item.prepTimeMinutes + item.cookTimeMinutes;
 
     return (
-      <View style={styles.card}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${item.name} tarifinin detayını aç`}
+        onPress={() =>
+          navigation.navigate('Detay', { recipe: item })
+        }
+        style={({ pressed }) => [
+          styles.card,
+          pressed && styles.pressed,
+        ]}
+      >
         <Image
           source={{ uri: item.image }}
           style={styles.photo}
         />
 
         <View style={styles.recipeInfo}>
-          <Text style={styles.name}>
-            {item.name}
-          </Text>
+          <Text style={styles.name}>{item.name}</Text>
 
           <Text style={styles.secondary}>
             Zorluk: {item.difficulty}
@@ -81,7 +89,9 @@ export default function List() {
             ⏱ {totalMinutes} dk
           </Text>
         </View>
-      </View>
+
+        <Text style={styles.arrow}>›</Text>
+      </Pressable>
     );
   }
 
@@ -92,9 +102,7 @@ export default function List() {
           size="large"
           color="#1e7d65"
         />
-        <Text style={styles.hint}>
-          Yükleniyor...
-        </Text>
+        <Text style={styles.hint}>Yükleniyor...</Text>
       </View>
     );
   }
@@ -102,17 +110,13 @@ export default function List() {
   if (error) {
     return (
       <View style={styles.center}>
-        <Text style={styles.error}>
-          {error}
-        </Text>
+        <Text style={styles.error}>{error}</Text>
 
         <Pressable
           style={styles.retryButton}
           onPress={loadRecipes}
         >
-          <Text style={styles.retryText}>
-            Tekrar dene
-          </Text>
+          <Text style={styles.retryText}>Tekrar dene</Text>
         </Pressable>
       </View>
     );
@@ -120,10 +124,6 @@ export default function List() {
 
   return (
     <View style={styles.page}>
-      <Text style={styles.title}>
-        Tarifler
-      </Text>
-
       <TextInput
         style={styles.search}
         placeholder="Tarif ara..."
@@ -158,13 +158,6 @@ const styles = StyleSheet.create({
     padding: 12,
   },
 
-  title: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#14251e',
-    marginBottom: 14,
-  },
-
   search: {
     backgroundColor: '#fff',
     borderColor: '#d9e2de',
@@ -190,6 +183,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
+  pressed: {
+    opacity: 0.7,
+  },
+
   photo: {
     width: 90,
     height: 90,
@@ -213,6 +210,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#526158',
     marginTop: 2,
+  },
+
+  arrow: {
+    color: '#84968b',
+    fontSize: 32,
+    paddingHorizontal: 4,
   },
 
   center: {
