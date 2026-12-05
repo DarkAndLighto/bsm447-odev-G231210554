@@ -1,8 +1,12 @@
-
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Text } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
+
+import {
+  SavedRecipesProvider,
+  useSavedRecipes,
+} from './Context/SavedRecipesContext';
 
 import List from './Screens/List';
 import Details from './Screens/Details';
@@ -44,7 +48,26 @@ function MainTabs() {
   );
 }
 
-export default function App() {
+function Navigation() {
+  const { ready } = useSavedRecipes();
+
+  if (!ready) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <ActivityIndicator size="large" color="#1e7d65" />
+        <Text style={{ marginTop: 12 }}>
+          Kaydedilenler yükleniyor...
+        </Text>
+      </View>
+    );
+  }
+
   return (
     <NavigationContainer>
       <Stack.Navigator
@@ -67,5 +90,13 @@ export default function App() {
         />
       </Stack.Navigator>
     </NavigationContainer>
+  );
+}
+
+export default function App() {
+  return (
+    <SavedRecipesProvider>
+      <Navigation />
+    </SavedRecipesProvider>
   );
 }
