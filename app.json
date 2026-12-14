@@ -1,4 +1,3 @@
-
 {
   "expo": {
     "name": "MenuPlanner",
@@ -24,6 +23,9 @@
       "eas": {
         "projectId": "1baa8f37-a0ca-412a-9354-0b59e3c44bfb"
       }
-    }
+    },
+    "plugins": [
+      "expo-status-bar"
+    ]
   }
 }
